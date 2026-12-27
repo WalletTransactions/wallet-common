@@ -65,6 +65,9 @@ target_include_directories(svc PRIVATE ... ${WALLET_COMMON_DIR})
 Зависимости: OpenSSL (`crypto`, `uuid`), `nlohmann/json.hpp` и `httplib.h`
 из `third_party/` сервиса (`jwks`).
 
+`httplib.h` обновляется во всех сервисах сразу и остаётся одинаковым;
+`scripts/vendor.sh --check` это сверяет.
+
 ## Как менять
 
 1. Правка — **только здесь**, не в копии сервиса.
