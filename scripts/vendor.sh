@@ -61,4 +61,22 @@ for t in "${targets[@]}"; do
         "$version" "$commit" > "$dest/VENDORED"
     echo "vendored $name <- $version ($commit)"
 done
+
+# httplib.h у всех сервисов один и тот же: gateway и сервис за ним должны разбирать
+# запрос одинаково (#12). Источника здесь нет, поэтому сверяются копии между собой.
+if [[ $check -eq 1 ]]; then
+    list=""
+    for t in "${targets[@]}"; do
+        h="$t/third_party/httplib.h"
+        [[ -f "$h" ]] || continue
+        list+="$(sha256sum < "$h" | cut -c1-12) $(sed -n 's/^#define CPPHTTPLIB_VERSION "\(.*\)"/\1/p' "$h") $(basename "$(cd "$t" && pwd)")"$'\n'
+    done
+    if [[ "$(cut -d' ' -f1 <<< "$list" | sort -u | grep -c .)" -gt 1 ]]; then
+        echo "differs  httplib.h:"
+        sed '/^$/d; s/^/  /' <<< "$list"
+        status=1
+    elif [[ -n "$list" ]]; then
+        echo "ok       httplib.h $(head -n 1 <<< "$list" | cut -d' ' -f2)"
+    fi
+fi
 exit $status
